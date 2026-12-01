@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ihaaya has moved</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:#3b2f5c;background:linear-gradient(#e5dbff,#fff4d6)}
+main{width:100%;max-width:460px;background:#fff;border-radius:28px;padding:28px 22px;box-shadow:0 10px 30px rgba(59,47,92,.15)}
+.top{text-align:center}
+.big{font-size:64px;line-height:1;margin-bottom:8px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:26px 0 4px;padding-top:18px;border-top:2px dashed #e5dbff}
+p{margin:8px 0}
+.addr{display:inline-block;margin:4px 0 2px;padding:8px 14px;border-radius:14px;background:#f1ecff;color:#5f3dc4;font-weight:800;font-size:20px;
+  text-decoration:none;word-break:break-all}
+.btn{display:block;width:100%;margin:14px 0 0;padding:16px 18px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:20px;text-align:center;
+  background:#7048e8;color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #5f3dc4}
+.btn.soft{background:#f1ecff;color:#5f3dc4;box-shadow:none;font-size:17px;padding:12px 16px;margin:8px 0 4px}
+ol{margin:8px 0 0;padding-left:24px}
+li{margin:6px 0}
+small{display:block;margin-top:22px;color:#6c5f8d;font-size:15px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="big">🏡⭐</div>
+    <h1 id="h"></h1>
+    <p id="p1"></p>
+    <a class="addr" id="addr" href="https://ihaaya.kidsmemocuddle.com/"></a>
+  </div>
+
+  <section id="withData" hidden>
+    <h2 id="h2a"></h2>
+    <p id="p2"></p>
+    <button type="button" class="btn" id="go"></button>
+    <h2 id="h2b"></h2>
+    <p id="s1"></p>
+    <button type="button" class="btn soft" id="backup"></button>
+  </section>
+
+  <section id="noData" hidden>
+    <p id="p2none"></p>
+    <a class="btn" id="open"></a>
+  </section>
+
+  <section id="restore">
+    <h2 id="h2r"></h2>
+    <ol>
+      <li><span id="r1"></span> <a id="r1a"></a></li>
+      <li id="r2"></li>
+      <li id="r3"></li>
+      <li id="r4"></li>
+      <li id="r5"></li>
+    </ol>
+  </section>
+
+  <small id="p3"></small>
+</main>
+<script>
+(() => {
+'use strict';
+// Ihaaya moved from GitHub Pages to its own address. This page now stands at the old addresses and carries each
+// phone's children, stars and PIN across: the browser keeps them per address, so the new one starts empty without it.
+// They travel in the link's #move=... part, which browsers never send to a server; the new app takes them once and
+// wipes them from the address bar. A backup file is the second way (and the only one for very many photos).
+// Pre-prod (/ihaya/) moves to the new pre-prod with its own separate data.
+const PRE = /^\/ihaya(\/|$)/.test(location.pathname);
+const TO = PRE ? 'https://ihaaya.kidsmemocuddle.com/ihaya/' : 'https://ihaaya.kidsmemocuddle.com/';
+const KEYS = PRE ? ['star-chart-v3-preprod'] : ['star-chart-v3', 'ihanaa-star-chart-v2'];
+const MAX = 1500000;  // longer links are not safe in every browser: then the backup file carries them instead
+
+let raw = null;
+for (const k of KEYS) { try { raw = localStorage.getItem(k); } catch (e) { raw = null; } if (raw) break; }
+let data = null;
+try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+const kids = data ? (Array.isArray(data.profiles) ? data.profiles : [data]).map(p => p && p.settings && p.settings.name).filter(Boolean) : [];
+const has = !!data && (kids.length > 0 || !!(data.profiles || data.days));
+const lang = (data && data.prefs && data.prefs.lang) || (data && data.settings && data.settings.lang) || ((navigator.language || '').slice(0, 2) === 'fi' ? 'fi' : 'en');
+const ADDR = TO.replace(/^https:\/\//, '').replace(/\/$/, '');
+const W = {
+  en: { h: 'Ihaaya has moved', p1: 'Ihaaya has a new address. Use this one from now on:',
+    h2a: 'Bring your stars along', p2: 'Easiest: tap the button. {kids} stars, pictures, photos and PIN come with you, nothing is lost.',
+    big: 'There are a lot of photos, so please move with a backup file (below).',
+    go: '⭐ Move to the new address', open: 'Open Ihaaya',
+    h2b: 'Or with a backup file', s1: 'Save a backup file of this phone’s stars, then restore it on the new website as shown below.', backup: '⬇️ Download backup',
+    p2none: 'No stars are saved on this phone at the old address.',
+    h2r: 'Restore a backup on the new website',
+    r1: 'Open', r2: 'The first time there, choose a PIN and a child’s name (the backup will replace them).',
+    r3: 'Tap the child’s picture with 🔒 at the top and enter the PIN.', r4: 'Choose ⚙️ Settings → Backup → ⬆️ Restore backup.',
+    r5: 'Pick the backup file (star-chart-backup-….json, usually in Downloads) and say OK. All the children and their stars are back.',
+    p3: 'Is Ihaaya on your home screen? Open the new address, add it to the home screen again, then remove the old one.',
+    and: ' and ', their: 'Your children\'s', of: '{n}\'s' },
+  fi: { h: 'Ihaaya on muuttanut', p1: 'Ihaayalla on uusi osoite. Käytä tästä lähtien tätä:',
+    h2a: 'Ota tähdet mukaan', p2: 'Helpoin tapa: napauta painiketta. Tähdet ({kids}), kuvat, valokuvat ja PIN-koodi tulevat mukaan, mitään ei katoa.',
+    big: 'Valokuvia on paljon, joten siirrä tiedot varmuuskopiolla (alla).',
+    go: '⭐ Siirry uuteen osoitteeseen', open: 'Avaa Ihaaya',
+    h2b: 'Tai varmuuskopiolla', s1: 'Tallenna tämän puhelimen tähdet varmuuskopiotiedostoon ja palauta se uudella sivulla alla olevien ohjeiden mukaan.', backup: '⬇️ Lataa varmuuskopio',
+    p2none: 'Tässä puhelimessa ei ole tallennettuja tähtiä vanhassa osoitteessa.',
+    h2r: 'Palauta varmuuskopio uudella sivulla',
+    r1: 'Avaa', r2: 'Ensimmäisellä kerralla valitse PIN-koodi ja lapsen nimi (varmuuskopio korvaa ne).',
+    r3: 'Napauta ylhäällä lapsen kuvaa, jossa on 🔒, ja anna PIN-koodi.', r4: 'Valitse ⚙️ Asetukset → Varmuuskopio → ⬆️ Palauta varmuuskopio.',
+    r5: 'Valitse varmuuskopiotiedosto (star-chart-backup-….json, yleensä Lataukset-kansiossa) ja vahvista. Kaikki lapset ja tähdet ovat taas tallessa.',
+    p3: 'Onko Ihaaya kotinäytöllä? Avaa uusi osoite, lisää se kotinäytölle ja poista vanha.',
+    and: ' ja ', their: 'lasten', of: '{n}' },
+}[lang === 'fi' ? 'fi' : 'en'];
+document.documentElement.lang = lang === 'fi' ? 'fi' : 'en';
+const $ = id => document.getElementById(id);
+const say = (id, text) => { $(id).textContent = text; };
+document.title = W.h;
+['h', 'p1', 'h2a', 'h2b', 's1', 'p2none', 'h2r', 'r1', 'r2', 'r3', 'r4', 'r5', 'p3'].forEach(k => say(k, W[k]));
+say('addr', ADDR); $('addr').href = TO;
+say('r1a', ADDR + '.'); $('r1a').href = TO;
+
+if (has) {
+  const names = kids.length ? kids.map(n => W.of.replace('{n}', n)).join(W.and) : W.their;
+  const link = TO + '#move=' + encodeURIComponent(raw), tooBig = link.length > MAX;
+  $('withData').hidden = false;
+  say('p2', tooBig ? W.big : W.p2.replace('{kids}', names));
+  say('go', tooBig ? W.open : W.go);
+  $('go').addEventListener('click', () => { location.href = tooBig ? TO : link; });
+  say('backup', W.backup);
+  $('backup').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    a.download = 'star-chart-backup-moved.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+} else {
+  $('noData').hidden = false;
+  say('open', W.open); $('open').href = TO;
+}
+
+// The old app's offline copy would keep showing the old app: drop it (only this address's own, never the other copy's).
+const scope = location.pathname.replace(/[^/]*$/, '');
+try {
+  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (new URL(r.scope).pathname === scope) r.unregister(); }));
+  if (window.caches) caches.keys().then(ks => ks.forEach(k => { if (k.endsWith(':' + scope) || (scope === '/ihaaya/' && /^ihaaya-v\d+$/.test(k))) caches.delete(k); }));
+} catch (e) { /* nothing to drop */ }
+})();
+</script>
+</body>
+</html>
